@@ -1,0 +1,21 @@
+data:
+  train_csv: data/splits/train.csv
+  val_csv: data/splits/val.csv
+  test_csv: data/splits/test.csv
+  image_size: 128
+  batch_size: 8
+  num_workers: 2
+
+training:
+  epochs: 30
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  patience: 7
+  seed: 42
+  amp: true
+
+model:
+  pretrained: true
+  num_classes: 2
+
+output_dir: four_models/outputs
