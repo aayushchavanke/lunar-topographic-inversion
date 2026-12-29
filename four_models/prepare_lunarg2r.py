@@ -1,185 +1,89 @@
 #!/usr/bin/env python3
-"""Build a sample manifest for Lunar-G2R.
-
-The official split CSVs are headerless one-column files. This tool deliberately
-keeps labels unset: crater/mound labels must be derived and quality-controlled
-from topography, not guessed from filenames or illumination.
-
-Example:
-  python four_models/prepare_lunarg2r.py \
-    --train-csv data/train_dataset.csv \
-    --val-csv data/val_dataset.csv \
-    --test-csv data/tst_dataset.csv \
-    --metadata-dir data/metadata \
-    --dem-dir data/dem \
-    --image-dir data/render \
-    --output data/manifests
-
-Run first without --dem-dir/--image-dir to validate metadata matching.
-"""
+"""Build Lunar-G2R manifests by joining split IDs, metadata, DEM and render files."""
 from __future__ import annotations
-
-import argparse
-import json
-import re
-import sys
+import argparse, json, sys
 from pathlib import Path
-from typing import Dict, Iterable, Optional
-
+from typing import Optional
 import pandas as pd
 
-SPLITS = ("train", "val", "test")
-IMAGE_EXTS = {".tif", ".tiff", ".png", ".jpg", ".jpeg"}
-DEM_EXTS = {".tif", ".tiff", ".img", ".jp2", ".npy", ".npz"}
-ID_RE = re.compile(r"^M[0-9A-Za-z]+_[A-Za-z0-9]+_\d+_\d+$")
+SPLITS=("train","val","test")
+RASTER_EXTS={".tif",".tiff",".img",".jp2",".png",".jpg",".jpeg",".npy",".npz"}
 
+def read_ids(path:Path)->list[str]:
+    df=pd.read_csv(path,header=None,dtype=str,comment="#")
+    return [x for x in df.iloc[:,0].dropna().astype(str).str.strip()
+            if x and x.lower() not in {"id","sample_id"}]
 
-def read_ids(path: Path) -> list[str]:
-    """Read the official one-column, headerless split file safely."""
-    frame = pd.read_csv(path, header=None, dtype=str, comment="#")
-    if frame.empty:
-        return []
-    values = frame.iloc[:, 0].dropna().astype(str).str.strip()
-    return [v for v in values if v and v.lower() not in {"sample_id", "id"}]
+def index_files(root:Optional[Path])->dict[str,Path]:
+    out={}
+    if root is None:return out
+    for p in sorted(root.rglob("*")):
+        if p.is_file() and p.suffix.lower() in RASTER_EXTS:
+            out.setdefault(p.stem,p)
+    return out
 
+def match(index:dict[str,Path],sid:str)->Optional[Path]:
+    if sid in index:return index[sid]
+    hits=[p for stem,p in index.items() if stem.endswith(sid) or sid.endswith(stem)]
+    return hits[0] if len(hits)==1 else None
 
-def metadata_index(root: Path) -> Dict[str, Path]:
-    index: Dict[str, Path] = {}
-    for path in root.rglob("*.json"):
-        # Official metadata names are metadata_<sample-id>.json.
-        stem = path.stem
-        sample_id = stem[len("metadata_"):] if stem.startswith("metadata_") else stem
-        index[sample_id] = path
-    return index
+def meta_index(root:Path)->dict[str,Path]:
+    out={}
+    for p in root.rglob("*.json"):
+        stem=p.stem
+        sid=stem[len("metadata_"):] if stem.startswith("metadata_") else stem
+        out[sid]=p
+    return out
 
-
-def raster_index(root: Optional[Path], allowed: set[str]) -> Dict[str, Path]:
-    index: Dict[str, Path] = {}
-    if root is None:
-        return index
-    for path in root.rglob("*"):
-        if path.is_file() and path.suffix.lower() in allowed:
-            # Prefer exact filename stem. Keep first deterministic match.
-            index.setdefault(path.stem, path)
-    return index
-
-
-def find_raster(index: Dict[str, Path], sample_id: str) -> Optional[Path]:
-    """Match exact patch ID, then conservative token match."""
-    if sample_id in index:
-        return index[sample_id]
-    matches = [p for stem, p in index.items()
-               if stem.endswith(sample_id) or sample_id.endswith(stem)]
-    return sorted(matches, key=lambda p: (len(p.stem), str(p)))[0] if len(matches) == 1 else None
-
-
-def load_metadata(path: Path) -> dict:
-    with path.open("r", encoding="utf-8") as handle:
-        return json.load(handle)
-
-
-def metadata_fields(meta: dict) -> dict:
-    pds = meta.get("pds_metadata") or {}
+def fields(path:Optional[Path])->dict:
+    if path is None:return {}
+    m=json.loads(path.read_text(encoding="utf-8")); p=m.get("pds_metadata") or {}
+    sun=m.get("sun_pos") or [None,None,None]
     return {
-        "incidence_angle_deg": pds.get("incidence_angle"),
-        "emission_angle_deg": pds.get("emission_angle"),
-        "phase_angle_deg": pds.get("phase_angle"),
-        "solar_azimuth_deg": pds.get("sub_solar_azm"),
-        "north_azimuth_deg": pds.get("north_azm"),
-        "center_lat_deg": pds.get("center_lat"),
-        "center_lon_deg": pds.get("center_lon"),
-        "lro_image_id": pds.get("name"),
-        "acquisition_start": pds.get("start_time"),
-        "texture_file": meta.get("texture_file"),
-        "sun_pos_x": (meta.get("sun_pos") or [None, None, None])[0],
-        "sun_pos_y": (meta.get("sun_pos") or [None, None, None])[1],
-        "sun_pos_z": (meta.get("sun_pos") or [None, None, None])[2],
+      "incidence_angle_deg":p.get("incidence_angle"),"incidence_deg":p.get("incidence_angle"),
+      "emission_angle_deg":p.get("emission_angle"),"emission_deg":p.get("emission_angle"),
+      "phase_angle_deg":p.get("phase_angle"),"solar_azimuth_deg":p.get("sub_solar_azm"),
+      "north_azimuth_deg":p.get("north_azm"),"center_lat_deg":p.get("center_lat"),
+      "center_lon_deg":p.get("center_lon"),"lro_image_id":p.get("name"),
+      "acquisition_start":p.get("start_time"),"texture_file":m.get("texture_file"),
+      "sun_pos_x":sun[0] if len(sun)>0 else None,"sun_pos_y":sun[1] if len(sun)>1 else None,
+      "sun_pos_z":sun[2] if len(sun)>2 else None,
     }
 
-
-def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--train-csv", type=Path, required=True)
-    ap.add_argument("--val-csv", type=Path, required=True)
-    ap.add_argument("--test-csv", type=Path, required=True)
-    ap.add_argument("--metadata-dir", type=Path, required=True,
-                    help="Extracted metadata/ directory, not metadata.zip")
-    ap.add_argument("--dem-dir", type=Path)
-    ap.add_argument("--image-dir", type=Path)
-    ap.add_argument("--output", type=Path, default=Path("data/manifests"))
-    ap.add_argument("--require-paired", action="store_true",
-                    help="Return nonzero if any row lacks an image or DEM match")
-    args = ap.parse_args()
-
-    for p in (args.train_csv, args.val_csv, args.test_csv, args.metadata_dir):
-        if not p.exists():
-            ap.error(f"Path does not exist: {p}")
-    if args.dem_dir and not args.dem_dir.exists():
-        ap.error(f"DEM directory does not exist: {args.dem_dir}")
-    if args.image_dir and not args.image_dir.exists():
-        ap.error(f"Image directory does not exist: {args.image_dir}")
-
-    meta_idx = metadata_index(args.metadata_dir)
-    dem_idx = raster_index(args.dem_dir, DEM_EXTS)
-    image_idx = raster_index(args.image_dir, IMAGE_EXTS)
-    args.output.mkdir(parents=True, exist_ok=True)
-
-    all_ids: dict[str, str] = {}
-    total_missing_meta = total_missing_dem = total_missing_image = 0
-    for split, csv_path in zip(SPLITS, (args.train_csv, args.val_csv, args.test_csv)):
-        ids = read_ids(csv_path)
-        rows = []
-        duplicates = len(ids) - len(set(ids))
-        for sample_id in ids:
-            previous = all_ids.get(sample_id)
-            if previous:
-                raise ValueError(f"Split leakage: {sample_id} occurs in {previous} and {split}")
-            all_ids[sample_id] = split
-
-            mp = meta_idx.get(sample_id)
-            dp = find_raster(dem_idx, sample_id) if args.dem_dir else None
-            ip = find_raster(image_idx, sample_id) if args.image_dir else None
-            if mp is None:
-                total_missing_meta += 1
-                fields = {}
-            else:
-                fields = metadata_fields(load_metadata(mp))
-            if args.dem_dir and dp is None:
-                total_missing_dem += 1
-            if args.image_dir and ip is None:
-                total_missing_image += 1
-
-            rows.append({
-                "sample_id": sample_id,
-                "split": split,
-                "image_path": str(ip.resolve()) if ip else "",
-                "dem_path": str(dp.resolve()) if dp else "",
-                "metadata_path": str(mp.resolve()) if mp else "",
-                # Intentionally unlabelled pending DEM-based annotation.
-                "label": -1,
-                "label_name": "unlabelled",
-                **fields,
-            })
-
-        out = args.output / f"{split}_manifest.csv"
-        pd.DataFrame(rows).to_csv(out, index=False)
-        print(f"{split}: {len(rows):,} rows -> {out} | duplicate IDs: {duplicates}")
-
-    print("\nSummary")
-    print(f"Unique IDs across splits: {len(all_ids):,}")
-    print(f"Missing metadata: {total_missing_meta:,}")
-    print(f"Missing DEM matches: {total_missing_dem:,}" if args.dem_dir else "DEM scan: skipped")
-    print(f"Missing image matches: {total_missing_image:,}" if args.image_dir else "Image scan: skipped")
-    print(f"Manifests written to: {args.output.resolve()}")
-
-    if args.require_paired and (total_missing_meta or total_missing_dem or total_missing_image):
-        return 2
+def main():
+    a=argparse.ArgumentParser(description=__doc__)
+    for s in SPLITS:a.add_argument(f"--{s}-csv",type=Path,required=True)
+    a.add_argument("--metadata-dir",type=Path,required=True)
+    a.add_argument("--dem-dir",type=Path);a.add_argument("--image-dir",type=Path)
+    a.add_argument("--output",type=Path,default=Path("data/manifests"))
+    a.add_argument("--require-paired",action="store_true")
+    x=a.parse_args()
+    for p in [getattr(x,f"{s}_csv") for s in SPLITS]+[x.metadata_dir]:
+        if not p.exists():a.error(f"Missing path: {p}")
+    mi=meta_index(x.metadata_dir); di=index_files(x.dem_dir); ii=index_files(x.image_dir)
+    x.output.mkdir(parents=True,exist_ok=True); seen=set(); missing={"metadata":0,"dem":0,"image":0}
+    total=0
+    for split in SPLITS:
+        ids=read_ids(getattr(x,f"{split}_csv")); rows=[]
+        if len(ids)!=len(set(ids)):raise ValueError(f"Duplicate IDs within {split}")
+        for sid in ids:
+            if sid in seen:raise ValueError(f"Split leakage: {sid}")
+            seen.add(sid); total+=1
+            mp=mi.get(sid); dp=match(di,sid) if x.dem_dir else None; ip=match(ii,sid) if x.image_dir else None
+            if mp is None:missing["metadata"]+=1
+            if x.dem_dir and dp is None:missing["dem"]+=1
+            if x.image_dir and ip is None:missing["image"]+=1
+            rows.append({"sample_id":sid,"split":split,
+              "image_path":str(ip.resolve()) if ip else "",
+              "dem_path":str(dp.resolve()) if dp else "",
+              "metadata_path":str(mp.resolve()) if mp else "",
+              "label":-1,"label_name":"unlabelled",**fields(mp)})
+        out=x.output/f"{split}_manifest.csv";pd.DataFrame(rows).to_csv(out,index=False)
+        print(f"{split}: {len(rows):,} -> {out}")
+    print(f"Total unique samples: {total:,}; missing: {missing}")
+    if x.require_paired and any(missing.values()):return 2
     return 0
-
-
-if __name__ == "__main__":
-    try:
-        raise SystemExit(main())
-    except (ValueError, json.JSONDecodeError) as exc:
-        print(f"ERROR: {exc}", file=sys.stderr)
-        raise SystemExit(1)
+if __name__=="__main__":
+    try:raise SystemExit(main())
+    except (ValueError,json.JSONDecodeError) as e:
+        print(f"ERROR: {e}",file=sys.stderr);raise SystemExit(1)
