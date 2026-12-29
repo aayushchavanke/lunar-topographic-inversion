@@ -1,0 +1,7 @@
+evaluation_category,model,n_samples,precision,recall,f1_score,balanced_accuracy,confusion_matrix,ci95_low,ci95_high,status,notes
+pseudo_label_lunarg2r_test,optical,4000,0.61974,0.62572,0.60226,0.60221,"[[1100,808],[783,1309]]",NA,NA,completed,"Heuristic DEM-derived pseudo-labels only; NOT verified ground truth."
+pseudo_label_lunarg2r_test,dem,4000,0.92341,0.88384,0.89990,0.89841,"[[1753,155],[243,1849]]",NA,NA,completed,"Heuristic DEM-derived pseudo-labels; DEM inputs are directly tied to label definition."
+pseudo_label_lunarg2r_test,optical_dem,4000,0.90365,0.90296,0.89866,0.89931,"[[1711,197],[203,1889]]",NA,NA,completed,"Heuristic DEM-derived pseudo-labels; DEM inputs are directly tied to label definition."
+pseudo_label_lunarg2r_test,optical_dem_solar,4000,0.91367,0.88862,0.89650,0.89522,"[[1733,175],[233,1859]]",NA,NA,completed,"Heuristic DEM-derived pseudo-labels; DEM inputs are directly tied to label definition."
+independent_crater_reference,all_four_models,0,NA,NA,NA,NA,NA,NA,NA,not_evaluated,"No locally downloaded, georeferenced crater-catalogue matches available in this phase; no labels fabricated."
+independent_positive_relief_reference,all_four_models,0,NA,NA,NA,NA,NA,NA,NA,not_evaluated,"No locally downloaded, georeferenced mound/positive-relief reference matches available; crater-only catalogues cannot validate mounds."

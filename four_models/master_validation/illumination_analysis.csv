@@ -1,0 +1,5 @@
+model,n_candidates,n_parent_patches,test_balanced_accuracy,test_macro_f1,test_error_rate,recall_class_0_neg_relief,recall_class_1_pos_relief,inc_min_deg,inc_max_deg,err_slope_per_deg_inc,err_slope_ci95_low,err_slope_ci95_high,spearman_r_incidence_vs_err,spearman_p_incidence,spearman_r_emission_vs_err,spearman_p_emission,spearman_r_phase_vs_err,spearman_p_phase,circular_azimuth_logreg_coef_norm,circular_azimuth_beta_sin,circular_azimuth_beta_cos
+optical,4000,1228,0.60221,0.60226,0.39625,0.56866,0.63576,41.17,59.84,0.000477,-0.002055,0.003538,0.00496,0.75404,-0.01264,0.42425,0.0199,0.20821,0.05548,0.05495,-0.00764
+dem,4000,1228,0.89841,0.8999,0.09925,0.84748,0.94933,41.17,59.84,0.000944,-0.000893,0.002536,0.01445,0.36077,-0.02964,0.06088,0.02951,0.06198,0.14231,-0.00178,-0.1423
+optical_dem,4000,1228,0.89931,0.89866,0.10125,0.91143,0.88719,41.17,59.84,0.000969,-0.000936,0.00291,0.01644,0.29869,-0.02217,0.16104,0.03123,0.04825,0.09387,-0.05706,-0.07454
+optical_dem_solar,4000,1228,0.89522,0.8965,0.10275,0.85115,0.93929,41.17,59.84,0.001864,-4e-06,0.003603,0.03112,0.04908,-0.02127,0.17866,0.05252,0.00089,0.19375,-0.02804,-0.19172

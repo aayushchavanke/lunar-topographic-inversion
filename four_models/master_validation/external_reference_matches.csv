@@ -1,0 +1,5 @@
+candidate_id,parent_sample_id,reference_source,reference_feature_id,match_distance_m,match_status,reference_label,notes
+NONE,NONE,Robbins_2018,NA,NA,not_downloaded_or_no_geotransform,NA,"Patch TIFFs lack embedded geotransforms; Robbins 2018 is km-scale crater-only and not downloaded locally."
+NONE,NONE,Fairweather_2022_Zenodo_6386231,NA,NA,not_downloaded_or_no_geotransform,NA,"Requires archive download and strip-level footprint overlap verification."
+NONE,NONE,Pardo_Iguzquiza_Dowd_2025,NA,NA,unavailable_locally,NA,"Supplementary data not locally available."
+NONE,NONE,LOLA_LROC_RDR,NA,NA,not_downloaded_or_no_geotransform,NA,"Requires multi-GB PDS/RDR download and co-registration."
