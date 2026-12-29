@@ -1,65 +1,68 @@
-# Four Lunar Relief Models
+# Four Lunar Relief Models (Lunar-G2R Exploratory Pipeline)
 
-This folder contains four PyTorch classifiers for crater-depression (label 0) versus isolated positive-relief mound (label 1).
+This folder implements and evaluates **four** PyTorch classifiers for heuristic lunar relief-sign discrimination (`0` = negative relief / depression candidate, `1` = positive relief / mound candidate).
 
-## Models
-1. `optical`: optical image only, ResNet-18.
-2. `dem`: DEM-derived channels only, ResNet-18.
-3. `fusion`: separate optical and DEM ResNet-18 encoders with feature fusion.
-4. `solar_fusion`: optical + DEM + solar metadata MLP.
+> **Critical Scientific Caveat:** Current training and test labels are **heuristic pseudo-labels derived from the sign of the locally detrended DEM residual**, **not** scientifically verified crater/mound ground truth. DEM-using models (2–4) receive inputs directly related to the pseudo-label definition.
 
-These are model/training templates. They do not download data, create scientific labels, or claim trained results.
+## Actual Executed Architectures (`train_four_models.py`)
+
+| # | Model Name | Optical Branch | DEM Branch | Solar Branch | Head |
+|---|---|---|---|---|---|
+| 1 | `optical` | Frozen **DINOv2 ViT-S/14** (`facebook/dinov2-small`, 384-d)* | — | — | MLP (`384→128→2`, dropout `0.2`) |
+| 2 | `dem` | — | Compact 3-ch CNN (`residual, grad_x, grad_y`, 128-d) | — | MLP (`128→128→2`, dropout `0.2`) |
+| 3 | `optical_dem` | Frozen **DINOv2 ViT-S/14** (384-d)* | Compact 3-ch CNN (128-d) | — | MLP (`512→128→2`, dropout `0.2`) |
+| 4 | `optical_dem_solar` | Frozen **DINOv2 ViT-S/14** (384-d)* | Compact 3-ch CNN (128-d) | MLP (`inc, em, sin(az), cos(az)`, 32-d) | MLP (`544→128→2`, dropout `0.2`) |
+
+*\*Preferred optical encoder is **DINOv3 ViT-S/16** (`facebook/dinov3-vits16-pretrain-lvd1689m`). Because that repository is manually gated on Hugging Face and no local token was configured, the pipeline used the explicitly authorized fallback **DINOv2 ViT-S/14** (`facebook/dinov2-small`). Both are configurable in [config.yaml](config.yaml), and cached features are keyed by model ID.*
+
+> **Legacy template note:** Older template files (`train.py`, `models.py`, `dataset.py`) describe a ResNet-18 baseline and are **not** what produced the saved checkpoints, logs, or metrics under `outputs/` or `master_validation/`.
 
 ## Environment
-Python 3.10+ and a CUDA-enabled PyTorch installation are recommended.
 
 ```bash
-pip install -r four_models/requirements.txt
+pip install -r requirements.txt
 ```
 
-Install the CUDA build of PyTorch appropriate for your system from https://pytorch.org/get-started/locally/ .
+Hardware used for the recorded run:
+- GPU: `NVIDIA GeForce RTX 3050 6GB Laptop GPU` (`6.44 GB` VRAM)
+- PyTorch: `2.14.1+cu126`, Torchvision: `0.29.1+cu126`, CUDA `12.6`
 
-## Manifest format
+## Active Pipeline & CSV Schemas
 
-Create one CSV per split: `train.csv`, `val.csv`, and optionally `test.csv`.
+1. **Build candidate-centred `64×64` dataset** ([build_candidate_dataset.py](build_candidate_dataset.py)):
+   - Excludes candidates within `12 px` of `128×128` patch edges.
+   - Preserves parent-sample geographic splits (`0` overlap across train/val/test).
+   - Output manifest columns: `candidate_id, parent_sample_id, image_path, dem_path, x_px, y_px, pseudo_label, split, incidence_angle_deg, emission_angle_deg, solar_azimuth_deg, review_status`.
+   - DEM channels: `(residual, grad_x, grad_y)` computed after Gaussian detrending (`sigma=8.0 px`) with per-crop standardization.
+   - Solar features: `[incidence_angle_deg, emission_angle_deg, sin(azimuth), cos(azimuth)]`, standardized using **train split statistics only**.
 
-Required columns:
-- `image_path`: optical image path
-- `dem_path`: DEM raster path (for DEM and fusion models)
-- `label`: 0 = depression/crater, 1 = isolated mound
+   ```bash
+   python build_candidate_dataset.py --config config.yaml
+   ```
 
-For solar_fusion also provide:
-- `incidence_deg`
-- `solar_azimuth_deg`
-- `emission_deg`
+2. **Extract cached DINOv2 embeddings & train all 4 models** ([train_four_models.py](train_four_models.py)):
 
-Optional:
-- `feature_id`, `region_id` for auditing split leakage.
+   ```bash
+   python train_four_models.py --config config.yaml --model all
+   ```
 
-Paths may be absolute or relative to the manifest's directory. DEM files may be .npy, .tif/.tiff, or image files. DEMs are resized to the optical image dimensions. For scientifically valid work, co-register the image and DEM before training and use physically meaningful, detrended DEM channels.
+3. **Evaluate models on pseudo-labels** ([evaluate_four_models.py](evaluate_four_models.py)):
 
-## Run
+   ```bash
+   python evaluate_four_models.py --config config.yaml
+   ```
 
-Edit `config.yaml` and then run:
+4. **Export prioritized human-review package** ([export_review_package.py](export_review_package.py)):
 
-```bash
-python four_models/train.py --config four_models/config.yaml --model all
-```
+   ```bash
+   python export_review_package.py --config config.yaml
+   ```
 
-Or train one model:
+5. **Master illumination analysis & independent validation audit** ([master_validation/run_illumination_analysis.py](master_validation/run_illumination_analysis.py)):
+   - Continuous incidence-angle error slope with parent-patch clustered bootstrap 95% CIs (`41.2°–60.0°` observed range only).
+   - Circular solar azimuth logistic regression (`sin`/`cos`).
+   - Strictly separates **pseudo-label evaluation** from **independent geological validation** (see [master_validation/source_audit.md](master_validation/source_audit.md) and [master_validation/final_research_findings.md](master_validation/final_research_findings.md)).
 
-```bash
-python four_models/train.py --config four_models/config.yaml --model optical
-python four_models/train.py --config four_models/config.yaml --model dem
-python four_models/train.py --config four_models/config.yaml --model fusion
-python four_models/train.py --config four_models/config.yaml --model solar_fusion
-```
-
-The script saves checkpoints and test metrics under `outputs/`.
-
-## Important research safeguards
-- Split by physical feature and geographic block before creating manifests. Never split different renderings/crops of the same feature across train/validation/test.
-- Use only independently verified relief labels. Do not treat central-mound craters or boulders as isolated mounds.
-- Do not use DEM-derived labels as an input feature that trivially reveals the target in an evaluation intended to test optical inference. Report this distinction clearly.
-- Solar azimuth is encoded as sine/cosine to avoid the 0/360-degree discontinuity.
-- The current DEM encoder uses three channels: normalized elevation, x-gradient and y-gradient. Adapt preprocessing to the units/resolution of your source data.
+   ```bash
+   python master_validation/run_illumination_analysis.py
+   ```
