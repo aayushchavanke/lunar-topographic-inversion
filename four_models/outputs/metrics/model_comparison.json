@@ -1,0 +1,261 @@
+{
+  "caveat": "All metrics are against HEURISTIC DEM-DERIVED PSEUDO-LABELS, NOT verified crater/mound ground truth. DEM-using models receive information directly tied to the pseudo-label definition.",
+  "results": [
+    {
+      "n_samples": 3995,
+      "class_0_count": 1917,
+      "class_1_count": 2078,
+      "accuracy": 0.60701,
+      "balanced_accuracy": 0.60679,
+      "macro_f1": 0.60666,
+      "precision_class_0": 0.58857,
+      "recall_class_0": 0.60146,
+      "precision_class_1": 0.62475,
+      "recall_class_1": 0.61213,
+      "auroc": 0.64495,
+      "auprc": 0.65692,
+      "brier_score": 0.23538,
+      "ece_10bin": 0.03153,
+      "confusion_matrix": [
+        [
+          1153,
+          764
+        ],
+        [
+          806,
+          1272
+        ]
+      ],
+      "model": "optical",
+      "seed": 42,
+      "split": "val",
+      "train_seconds": 44.32,
+      "peak_vram_mb": 23.42,
+      "optical_encoder_id": "facebook/dinov2-small"
+    },
+    {
+      "n_samples": 4000,
+      "class_0_count": 1908,
+      "class_1_count": 2092,
+      "accuracy": 0.60375,
+      "balanced_accuracy": 0.60221,
+      "macro_f1": 0.60226,
+      "precision_class_0": 0.58744,
+      "recall_class_0": 0.56866,
+      "precision_class_1": 0.61774,
+      "recall_class_1": 0.63576,
+      "auroc": 0.64602,
+      "auprc": 0.655,
+      "brier_score": 0.2345,
+      "ece_10bin": 0.01862,
+      "confusion_matrix": [
+        [
+          1085,
+          823
+        ],
+        [
+          762,
+          1330
+        ]
+      ],
+      "model": "optical",
+      "seed": 42,
+      "split": "test",
+      "train_seconds": 44.32,
+      "peak_vram_mb": 23.42,
+      "optical_encoder_id": "facebook/dinov2-small"
+    },
+    {
+      "n_samples": 3995,
+      "class_0_count": 1917,
+      "class_1_count": 2078,
+      "accuracy": 0.90288,
+      "balanced_accuracy": 0.90143,
+      "macro_f1": 0.90237,
+      "precision_class_0": 0.92733,
+      "recall_class_0": 0.86541,
+      "precision_class_1": 0.88305,
+      "recall_class_1": 0.93744,
+      "auroc": 0.96951,
+      "auprc": 0.97279,
+      "brier_score": 0.07251,
+      "ece_10bin": 0.03287,
+      "confusion_matrix": [
+        [
+          1659,
+          258
+        ],
+        [
+          130,
+          1948
+        ]
+      ],
+      "model": "dem",
+      "seed": 42,
+      "split": "val",
+      "train_seconds": 97.79,
+      "peak_vram_mb": 117.99,
+      "optical_encoder_id": "facebook/dinov2-small"
+    },
+    {
+      "n_samples": 4000,
+      "class_0_count": 1908,
+      "class_1_count": 2092,
+      "accuracy": 0.90075,
+      "balanced_accuracy": 0.89841,
+      "macro_f1": 0.8999,
+      "precision_class_0": 0.93848,
+      "recall_class_0": 0.84748,
+      "precision_class_1": 0.8722,
+      "recall_class_1": 0.94933,
+      "auroc": 0.97196,
+      "auprc": 0.97542,
+      "brier_score": 0.07299,
+      "ece_10bin": 0.0325,
+      "confusion_matrix": [
+        [
+          1617,
+          291
+        ],
+        [
+          106,
+          1986
+        ]
+      ],
+      "model": "dem",
+      "seed": 42,
+      "split": "test",
+      "train_seconds": 97.79,
+      "peak_vram_mb": 117.99,
+      "optical_encoder_id": "facebook/dinov2-small"
+    },
+    {
+      "n_samples": 3995,
+      "class_0_count": 1917,
+      "class_1_count": 2078,
+      "accuracy": 0.90038,
+      "balanced_accuracy": 0.90132,
+      "macro_f1": 0.90036,
+      "precision_class_0": 0.87469,
+      "recall_class_0": 0.92488,
+      "precision_class_1": 0.92683,
+      "recall_class_1": 0.87777,
+      "auroc": 0.96344,
+      "auprc": 0.96701,
+      "brier_score": 0.07735,
+      "ece_10bin": 0.04,
+      "confusion_matrix": [
+        [
+          1773,
+          144
+        ],
+        [
+          254,
+          1824
+        ]
+      ],
+      "model": "optical_dem",
+      "seed": 42,
+      "split": "val",
+      "train_seconds": 139.53,
+      "peak_vram_mb": 118.74,
+      "optical_encoder_id": "facebook/dinov2-small"
+    },
+    {
+      "n_samples": 4000,
+      "class_0_count": 1908,
+      "class_1_count": 2092,
+      "accuracy": 0.89875,
+      "balanced_accuracy": 0.89931,
+      "macro_f1": 0.89866,
+      "precision_class_0": 0.88051,
+      "recall_class_0": 0.91143,
+      "precision_class_1": 0.91654,
+      "recall_class_1": 0.88719,
+      "auroc": 0.968,
+      "auprc": 0.96979,
+      "brier_score": 0.07302,
+      "ece_10bin": 0.03377,
+      "confusion_matrix": [
+        [
+          1739,
+          169
+        ],
+        [
+          236,
+          1856
+        ]
+      ],
+      "model": "optical_dem",
+      "seed": 42,
+      "split": "test",
+      "train_seconds": 139.53,
+      "peak_vram_mb": 118.74,
+      "optical_encoder_id": "facebook/dinov2-small"
+    },
+    {
+      "n_samples": 3995,
+      "class_0_count": 1917,
+      "class_1_count": 2078,
+      "accuracy": 0.89687,
+      "balanced_accuracy": 0.89569,
+      "macro_f1": 0.89643,
+      "precision_class_0": 0.91414,
+      "recall_class_0": 0.86646,
+      "precision_class_1": 0.88246,
+      "recall_class_1": 0.92493,
+      "auroc": 0.96429,
+      "auprc": 0.96735,
+      "brier_score": 0.08074,
+      "ece_10bin": 0.05864,
+      "confusion_matrix": [
+        [
+          1661,
+          256
+        ],
+        [
+          156,
+          1922
+        ]
+      ],
+      "model": "optical_dem_solar",
+      "seed": 42,
+      "split": "val",
+      "train_seconds": 176.28,
+      "peak_vram_mb": 118.83,
+      "optical_encoder_id": "facebook/dinov2-small"
+    },
+    {
+      "n_samples": 4000,
+      "class_0_count": 1908,
+      "class_1_count": 2092,
+      "accuracy": 0.89725,
+      "balanced_accuracy": 0.89522,
+      "macro_f1": 0.8965,
+      "precision_class_0": 0.92747,
+      "recall_class_0": 0.85115,
+      "precision_class_1": 0.87372,
+      "recall_class_1": 0.93929,
+      "auroc": 0.96732,
+      "auprc": 0.96873,
+      "brier_score": 0.08014,
+      "ece_10bin": 0.05915,
+      "confusion_matrix": [
+        [
+          1624,
+          284
+        ],
+        [
+          127,
+          1965
+        ]
+      ],
+      "model": "optical_dem_solar",
+      "seed": 42,
+      "split": "test",
+      "train_seconds": 176.28,
+      "peak_vram_mb": 118.83,
+      "optical_encoder_id": "facebook/dinov2-small"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+data:
+  boundary_margin_px: 12
+  candidate_dir: data/review
+  crop_size: 64
+  dem_sigma_px: 8.0
+  existing_train_candidates: data/review/train_candidates.csv
+  max_candidates_test: 4000
+  max_candidates_train: 20000
+  max_candidates_val: 4000
+  max_per_patch: 4
+  min_relief_m: 3.0
+  prepared_dir: data/prepared_64
+  seed: 42
+  test_manifest: data/manifests/test_manifest.csv
+  train_manifest: data/manifests/train_manifest.csv
+  val_manifest: data/manifests/val_manifest.csv
+model:
+  dem_embed_dim: 128
+  head_hidden_dim: 128
+  num_classes: 2
+  solar_embed_dim: 32
+optical_encoder:
+  allow_fallback: true
+  embed_dim: 384
+  extract_batch_size: 64
+  fallback_model_id: facebook/dinov2-small
+  input_size: 224
+  num_workers: 0
+  preferred_model_id: facebook/dinov3-vits16-pretrain-lvd1689m
+output_dir: outputs
+training:
+  amp: true
+  batch_size: 64
+  dropout: 0.2
+  epochs: 40
+  grad_clip_norm: 1.0
+  learning_rate: 0.001
+  num_workers: 0
+  patience: 7
+  seeds:
+  - 42
+  weight_decay: 0.0001

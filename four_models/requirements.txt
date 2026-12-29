@@ -1,3 +1,7 @@
+torch
+torchvision
+transformers
+huggingface_hub
 numpy
 pandas
 scipy
@@ -5,3 +9,4 @@ scikit-learn
 PyYAML
 Pillow
 rasterio
+matplotlib

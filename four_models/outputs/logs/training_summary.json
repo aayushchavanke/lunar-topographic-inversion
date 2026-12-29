@@ -1,0 +1,54 @@
+[
+  {
+    "model_name": "optical",
+    "seed": 42,
+    "best_epoch": 14,
+    "best_val_balanced_accuracy": 0.60679,
+    "train_seconds": 44.32,
+    "inference_seconds_val_test": 0.69,
+    "peak_vram_mb": 23.42,
+    "batch_size": 64,
+    "checkpoint": "outputs\\checkpoints\\optical_seed42.pt",
+    "optical_encoder_id": "facebook/dinov2-small",
+    "optical_encoder_note": "fallback_dinov2 (facebook/dinov3-vits16-pretrain-lvd1689m is gated (manual) and no Hugging Face token is configured.)"
+  },
+  {
+    "model_name": "dem",
+    "seed": 42,
+    "best_epoch": 13,
+    "best_val_balanced_accuracy": 0.90143,
+    "train_seconds": 97.79,
+    "inference_seconds_val_test": 0.8,
+    "peak_vram_mb": 117.99,
+    "batch_size": 64,
+    "checkpoint": "outputs\\checkpoints\\dem_seed42.pt",
+    "optical_encoder_id": "facebook/dinov2-small",
+    "optical_encoder_note": "fallback_dinov2 (facebook/dinov3-vits16-pretrain-lvd1689m is gated (manual) and no Hugging Face token is configured.)"
+  },
+  {
+    "model_name": "optical_dem",
+    "seed": 42,
+    "best_epoch": 22,
+    "best_val_balanced_accuracy": 0.90132,
+    "train_seconds": 139.53,
+    "inference_seconds_val_test": 0.74,
+    "peak_vram_mb": 118.74,
+    "batch_size": 64,
+    "checkpoint": "outputs\\checkpoints\\optical_dem_seed42.pt",
+    "optical_encoder_id": "facebook/dinov2-small",
+    "optical_encoder_note": "fallback_dinov2 (facebook/dinov3-vits16-pretrain-lvd1689m is gated (manual) and no Hugging Face token is configured.)"
+  },
+  {
+    "model_name": "optical_dem_solar",
+    "seed": 42,
+    "best_epoch": 28,
+    "best_val_balanced_accuracy": 0.89569,
+    "train_seconds": 176.28,
+    "inference_seconds_val_test": 0.78,
+    "peak_vram_mb": 118.83,
+    "batch_size": 64,
+    "checkpoint": "outputs\\checkpoints\\optical_dem_solar_seed42.pt",
+    "optical_encoder_id": "facebook/dinov2-small",
+    "optical_encoder_note": "fallback_dinov2 (facebook/dinov3-vits16-pretrain-lvd1689m is gated (manual) and no Hugging Face token is configured.)"
+  }
+]

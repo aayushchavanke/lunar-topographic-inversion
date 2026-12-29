@@ -1,21 +1,53 @@
+# Lunar Topographic Inversion: Four-Model Exploratory Training Config
+# NOTE: Current labels are HEURISTIC PSEUDO-LABELS derived from DEM relief,
+# NOT scientifically verified crater/mound ground truth.
+
 data:
-  train_csv: data/manifests/train_manifest.csv
-  val_csv: data/manifests/val_manifest.csv
-  test_csv: data/manifests/test_manifest.csv
-  image_size: 128
-  batch_size: 8
-  num_workers: 2
+  train_manifest: data/manifests/train_manifest.csv
+  val_manifest: data/manifests/val_manifest.csv
+  test_manifest: data/manifests/test_manifest.csv
+  existing_train_candidates: data/review/train_candidates.csv
+  candidate_dir: data/review
+  prepared_dir: data/prepared_64
+  boundary_margin_px: 12
+  crop_size: 64
+  dem_sigma_px: 8.0
+  min_relief_m: 3.0
+  max_per_patch: 4
+  # Cap per split for fast, balanced exploratory runs (null = use all interior candidates)
+  max_candidates_train: 20000
+  max_candidates_val: 4000
+  max_candidates_test: 4000
+  seed: 42
+
+optical_encoder:
+  # Preferred encoder (requires approved HF token for gated repo):
+  preferred_model_id: facebook/dinov3-vits16-pretrain-lvd1689m
+  # Explicitly authorized temporary fallback when DINOv3 gated access is unavailable:
+  fallback_model_id: facebook/dinov2-small
+  allow_fallback: true
+  input_size: 224
+  embed_dim: 384
+  extract_batch_size: 64
+  num_workers: 0
 
 training:
-  epochs: 30
-  learning_rate: 0.0001
+  # Frozen optical features cached once and reused across Models 1, 3, and 4
+  batch_size: 64
+  epochs: 40
+  learning_rate: 0.001
   weight_decay: 0.0001
   patience: 7
-  seed: 42
+  dropout: 0.2
+  seeds: [42]
   amp: true
+  num_workers: 0
+  grad_clip_norm: 1.0
 
 model:
-  pretrained: true
   num_classes: 2
+  dem_embed_dim: 128
+  solar_embed_dim: 32
+  head_hidden_dim: 128
 
-output_dir: four_models/outputs
+output_dir: outputs
